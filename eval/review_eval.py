@@ -26,6 +26,7 @@ from agent.state_machine import Request, run
 from agent.toolbox import real_toolbox
 from agent_eval.pick import Picker
 from common.schema import ToolResult
+from common.config import load_split
 from common.store import DataStore
 from perturb.inject import apply_task_injections
 
@@ -159,7 +160,10 @@ def main() -> None:
                      "cause": out["primary_cause"], "flags": out["flags"]})
     df = pd.DataFrame(rows)
 
-    lines = ["# 结果表 2：检测与复核（合成数据，仅说明流程可用）", "",
+    source = ("真实 Kelmarsh SCADA 数据 + 人工质量扰动"
+              if load_split().get("dataset") == "kelmarsh_v4"
+              else "合成数据，仅说明流程可用")
+    lines = [f"# 结果表 2：检测与复核（{source}）", "",
              "“结论正确”= 结论与真值一致；“报警”= 结论不是 normal。95% 区间为 Wilson 区间。", "",
              "| 类别 | 子类 | 题数 | 结论正确 | 报警 | 错判成 |", "| --- | --- | --- | --- | --- | --- |"]
     for cls, sub, reason in unavailable:
